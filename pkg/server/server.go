@@ -1,15 +1,16 @@
 package server
 
 import (
-	"net/http"
 	"log"
+	"net/http"
 	"os"
-	"time"
 	"strconv"
+	"time"
+
 	"github.com/go-chi/chi/v5"
 
-	"go-sprint13-14-diplom/pkg/settings"
 	"go-sprint13-14-diplom/pkg/api"
+	"go-sprint13-14-diplom/pkg/settings"
 )
 
 func StartServer() *http.Server {
@@ -34,12 +35,12 @@ func StartServer() *http.Server {
 	api.Init(chiR)
 
 	server := &http.Server{
-		Addr: "0.0.0.0:"+port,
-		Handler: chiR,
-		ReadTimeout: 5 * time.Second,
+		Addr:         "0.0.0.0:" + port,
+		Handler:      chiR,
+		ReadTimeout:  5 * time.Second,
 		WriteTimeout: 10 * time.Second,
-		IdleTimeout: 15 * time.Second,
-		ErrorLog: log.New(os.Stderr, "server: ", log.LstdFlags|log.Lshortfile),
+		IdleTimeout:  15 * time.Second,
+		ErrorLog:     log.New(os.Stderr, "server: ", log.LstdFlags|log.Lshortfile),
 	}
 
 	return server

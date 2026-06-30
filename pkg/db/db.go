@@ -1,9 +1,10 @@
 package db
 
 import (
+	"database/sql"
 	"os"
 	"strings"
-	"database/sql"
+
 	_ "modernc.org/sqlite"
 
 	"go-sprint13-14-diplom/pkg/settings"
@@ -26,7 +27,7 @@ const schema string = `
 func Init() error {
 	base := settings.DefaultDatabase
 	todoBase := os.Getenv("TODO_DBFILE")
-	
+
 	if todoBase != "" {
 		if strings.HasSuffix(todoBase, ".db") {
 			base = todoBase
@@ -35,7 +36,7 @@ func Init() error {
 
 	_, err := os.Stat(base)
 	var install bool
-	
+
 	if err != nil {
 		install = true
 	}

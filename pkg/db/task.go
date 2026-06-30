@@ -3,6 +3,7 @@ package db
 import (
 	"database/sql"
 	"fmt"
+	"strings"
 )
 
 type Task struct {
@@ -28,7 +29,7 @@ func AddTask(task *Task) (int64, error) {
 }
 
 func GetTask(id string) (*Task, error) {
-	task := Task {}
+	task := Task{}
 
 	query := "SELECT * FROM scheduler WHERE id=:id"
 
@@ -45,7 +46,7 @@ func UpdateTask(task *Task) error {
 	query := "UPDATE scheduler SET date = :date, title = :title, comment = :comment, repeat = :repeat WHERE id = :id"
 
 	res, err := dbLite.Exec(query, sql.Named("id", task.ID), sql.Named("date", task.Date), sql.Named("title", task.Title), sql.Named("comment", task.Comment), sql.Named("repeat", task.Repeat))
-	
+
 	if err != nil {
 		return err
 	}
@@ -65,7 +66,7 @@ func UpdateTask(task *Task) error {
 
 func UpdateDate(next string, id string) error {
 	query := "UPDATE scheduler SET date = :next WHERE id = :id"
-	
+
 	res, err := dbLite.Exec(query, sql.Named("next", next), sql.Named("id", id))
 
 	if err != nil {
@@ -106,17 +107,41 @@ func DeleteTask(id string) error {
 	return nil
 }
 
-func Tasks(limit int) ([]*Task, error){
+func Tasks(limit int, search string, date string) ([]*Task, error) {
 	if limit <= 0 {
 		return []*Task{}, nil
 	}
 
-	rows, err := dbLite.Query("SELECT * FROM scheduler ORDER BY date ASC LIMIT :limit", sql.Named("limit",limit))
+	args := []any{}
+
+	query := "SELECT * FROM scheduler "
+	if search != "" || date != "" {
+		query += " WHERE "
+		if search != "" {
+			search = "%" + strings.TrimSpace(search) + "%"
+			query += "title LIKE ? OR comment LIKE ? "
+			args = append(args, search, search)
+		}
+
+		if date != "" {
+			if search != "" {
+				query += " AND "
+			}
+			query += " date = ? "
+			args = append(args, date)
+		}
+
+	}
+	query += " ORDER BY date ASC LIMIT ?"
+
+	args = append(args, limit)
+
+	rows, err := dbLite.Query(query, args...)
 
 	if err != nil {
 		return nil, err
 	}
-	
+
 	defer rows.Close()
 
 	var tasks []*Task = []*Task{}
