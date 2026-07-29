@@ -77,6 +77,7 @@ func TestEditTask(t *testing.T) {
 		{id, task{"28.01.2024", "Заголовок", "", ""}},
 		{id, task{"20240212", "Заголовок", "", "ooops"}},
 	}
+
 	for _, v := range tbl {
 		m, err := postJSON("api/task", map[string]any{
 			"id":      v.id,

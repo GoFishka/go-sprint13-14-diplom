@@ -65,7 +65,6 @@ func postJSON(apipath string, values map[string]any, method string) (map[string]
 		m   map[string]any
 		err error
 	)
-
 	body, err := requestJSON(apipath, values, method)
 	if err != nil {
 		return nil, err
@@ -100,7 +99,6 @@ func TestAddTask(t *testing.T) {
 			"repeat":  v.repeat,
 		}, http.MethodPost)
 		assert.NoError(t, err)
-
 		e, ok := m["error"]
 		assert.False(t, !ok || len(fmt.Sprint(e)) == 0,
 			"Ожидается ошибка для задачи %v", v)
